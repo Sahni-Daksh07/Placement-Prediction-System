@@ -1,0 +1,76 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block title %}Inquiries & Messages - Placement Prediction System{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Contact Messages & Student Inquiries</h2>
+            <p class="text-secondary small mb-0">Inquiries submitted via the public portal contact form</p>
+        </div>
+    </div>
+
+    <div class="card-custom p-4">
+        {% if messages %}
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Sender</th>
+                            <th>Subject</th>
+                            <th>Message</th>
+                            <th>Received At</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for msg in messages %}
+                            <tr class="{{ 'bg-light' if not msg.is_read else '' }}">
+                                <td>
+                                    <div class="fw-bold text-dark">{{ msg.name }}</div>
+                                    <a href="mailto:{{ msg.email }}" class="text-muted small text-decoration-none">{{ msg.email }}</a>
+                                </td>
+                                <td class="fw-semibold text-primary small">{{ msg.subject }}</td>
+                                <td class="small text-secondary" style="max-width: 300px;">
+                                    {{ msg.message }}
+                                </td>
+                                <td class="small text-muted">{{ msg.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-soft-success' if msg.is_read else 'badge-soft-danger' }}">
+                                        {{ 'Read' if msg.is_read else 'New' }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        {% if not msg.is_read %}
+                                            <form method="POST" action="{{ url_for('admin.mark_message_read', msg_id=msg.id) }}" class="d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-outline-success" data-bs-toggle="tooltip" title="Mark as Read">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        <form method="POST" action="{{ url_for('admin.delete_message', msg_id=msg.id) }}" class="d-inline" onsubmit="return confirm('Delete message from {{ msg.name }}?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-outline-danger" data-bs-toggle="tooltip" title="Delete Message">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted small">
+                <i class="fa-solid fa-inbox fs-1 mb-2 opacity-50"></i>
+                <div>No inquiries received yet.</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

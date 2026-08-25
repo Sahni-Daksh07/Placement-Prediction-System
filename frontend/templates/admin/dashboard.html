@@ -1,0 +1,235 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block title %}Admin Dashboard - Placement Prediction System{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Campus Placement Intelligence Center</h2>
+            <p class="text-secondary small mb-0">Live analytics, student readiness cohorts, company eligibility monitoring, and recruitment administration</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.add_company') }}" class="btn btn-indigo-custom shadow-sm">
+                <i class="fa-solid fa-plus me-1"></i> Add Company
+            </a>
+            <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-file-export me-1"></i> Export Data
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Total Students -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <div class="stat-title">Total Students</div>
+                    <div class="stat-value text-primary">{{ total_students }}</div>
+                    <div class="stat-subtitle text-muted">{{ active_students }} active accounts</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Profiles Rate -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                </div>
+                <div>
+                    <div class="stat-title">Complete Profiles</div>
+                    <div class="stat-value text-success">{{ completed_profiles_count }}</div>
+                    <div class="stat-subtitle text-muted">
+                        {{ "%.1f"|format((completed_profiles_count / total_students * 100) if total_students else 0) }}% readiness rate
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Prediction Probability -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon indigo">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <div class="stat-title">Avg Placement Score</div>
+                    <div class="stat-value text-indigo">{{ avg_probability }}%</div>
+                    <div class="stat-subtitle text-muted">{{ total_predictions }} total evaluations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Recruiters -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <div class="stat-title">Active Recruiters</div>
+                    <div class="stat-value text-warning">{{ active_companies }}</div>
+                    <div class="stat-subtitle text-muted">{{ total_companies }} total listed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Visualizations Row -->
+    <div class="row g-4 mb-4">
+        <!-- 1. Students By Branch -->
+        <div class="col-lg-4">
+            <div class="card-custom h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Students by Branch</h6>
+                    <span class="badge badge-soft-primary small">Roster</span>
+                </div>
+                <div style="height: 240px;">
+                    <canvas id="adminBranchChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Students by Readiness Tier -->
+        <div class="col-lg-4">
+            <div class="card-custom h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Readiness Breakdown</h6>
+                    <span class="badge badge-soft-success small">Tiers</span>
+                </div>
+                <div style="height: 240px;">
+                    <canvas id="adminReadinessChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Top Demanded Skills -->
+        <div class="col-lg-4">
+            <div class="card-custom h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Top Recruiter Skills</h6>
+                    <span class="badge badge-soft-indigo small">Demand</span>
+                </div>
+                <div style="height: 240px;">
+                    <canvas id="adminSkillsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Row: Recent Registrations & Recent Predictions -->
+    <div class="row g-4">
+        <!-- Left: Recent Registrations -->
+        <div class="col-lg-6">
+            <div class="card-custom p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h5 class="fw-bold mb-0 text-dark">Recent Student Registrations</h5>
+                    <a href="{{ url_for('admin.students') }}" class="small text-primary fw-semibold">View all &rarr;</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom table-sm">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Branch</th>
+                                <th>CGPA</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in recent_students %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ student.profile.full_name if student.profile else 'N/A' }}</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ student.email }}</div>
+                                    </td>
+                                    <td class="small">{{ student.profile.branch if student.profile else 'N/A' }}</td>
+                                    <td class="fw-bold text-primary small">
+                                        {{ student.academic_record.cgpa if student.academic_record else '0.0' }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ 'badge-soft-success' if student.is_active else 'badge-soft-danger' }}">
+                                            {{ 'Active' if student.is_active else 'Inactive' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.student_detail', student_id=student.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Recent Predictions Log -->
+        <div class="col-lg-6">
+            <div class="card-custom p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h5 class="fw-bold mb-0 text-dark">Recent Placement Evaluations</h5>
+                    <span class="badge badge-soft-secondary">Live ML Stream</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom table-sm">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Score</th>
+                                <th>Readiness</th>
+                                <th>Target Role</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ pred.user.profile.full_name if pred.user and pred.user.profile else 'Student' }}</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ pred.user.profile.branch if pred.user and pred.user.profile else '' }}</div>
+                                    </td>
+                                    <td class="fw-bold text-primary">{{ "%.1f"|format(pred.probability) }}%</td>
+                                    <td>
+                                        <span class="badge badge-soft-{{ pred.badge_class }}">{{ pred.readiness_level }}</span>
+                                    </td>
+                                    <td class="small text-truncate" style="max-width: 140px;" title="{{ pred.recommended_role }}">
+                                        {{ pred.recommended_role }}
+                                    </td>
+                                    <td class="text-muted" style="font-size: 0.72rem;">
+                                        {{ pred.created_at.strftime('%d %b, %H:%M') }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    renderAdminCharts({
+        branchLabels: {{ branch_labels|tojson if branch_labels is defined else [] }},
+        branchValues: {{ branch_values|tojson if branch_values is defined else [] }},
+        readinessLabels: {{ readiness_labels|tojson if readiness_labels is defined else [] }},
+        readinessValues: {{ readiness_values|tojson if readiness_values is defined else [] }},
+        skillLabels: {{ top_skills_labels|tojson if top_skills_labels is defined else [] }},
+        skillValues: {{ top_skills_values|tojson if top_skills_values is defined else [] }}
+    });
+});
+</script>
+{% endblock %}

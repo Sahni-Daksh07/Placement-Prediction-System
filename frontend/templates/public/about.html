@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}About Project - Placement Prediction System{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-dark text-white">
+    <div class="container py-3">
+        <span class="badge badge-soft-primary px-3 py-1 mb-2">Project Overview</span>
+        <h1 class="fw-bold display-5">About Placement Prediction System</h1>
+        <p class="lead text-light text-opacity-75 mb-0">
+            A comprehensive, IEEE-aligned intelligent platform for campus placement evaluation and skill-gap optimization.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <div class="card-custom p-4 p-md-5 mb-4">
+                <h3 class="fw-bold mb-3 text-primary">1. System Motivation & Scope</h3>
+                <p class="text-secondary leading-relaxed">
+                    Campus placements represent a critical milestone in an engineering student's academic and professional journey. However, students frequently encounter uncertainty regarding whether their technical competencies, academic track record, and project portfolio align with corporate recruitment benchmarks.
+                </p>
+                <p class="text-secondary leading-relaxed">
+                    The <strong>Placement Prediction System</strong> eliminates this ambiguity by employing supervised machine learning models trained on multidimensional historical recruitment datasets. The system evaluates academic parameters (CGPA, backlogs, attendance, aptitude scores) alongside experiential metrics (internships, software projects, certifications, technical skill counts) to generate probabilistic placement readiness scores and actionable recommendations.
+                </p>
+
+                <h3 class="fw-bold mt-5 mb-3 text-primary">2. Machine Learning Architecture</h3>
+                <p class="text-secondary leading-relaxed">
+                    The underlying predictive engine uses a calibrated <strong>Voting Classifier Ensemble</strong> combining regularized <code>LogisticRegressionCV</code>, <code>RandomForestClassifier</code>, and <code>GradientBoostingClassifier</code>:
+                </p>
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-sm small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Feature Domain</th>
+                                <th>Features Captured</th>
+                                <th>Predictive Influence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Academics</td>
+                                <td>CGPA, SSC Marks %, HSC Marks %, Backlogs, Attendance</td>
+                                <td>Core cut-off filtering and foundation benchmark</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Cognitive Skills</td>
+                                <td>Aptitude Assessment Test Score (0–100)</td>
+                                <td>Initial screening round pass rate</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Practical Experience</td>
+                                <td>Internships count, Projects count, Tech Stack</td>
+                                <td>Technical round readiness and profile differentiation</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Domain Depth</td>
+                                <td>Technical skills count, Soft skills rating, Certifications</td>
+                                <td>Corporate cultural & technical competency fit</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="fw-bold mt-5 mb-3 text-primary">3. Compliance with IEEE SRS Standards</h3>
+                <p class="text-secondary leading-relaxed">
+                    The system is architected in accordance with IEEE 830 and ISO/IEC/IEEE 29148 Software Requirements Specification standards, featuring strict role-based access boundaries, normalized relational database schemas, CSRF protection, and audit logging.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Key Performance Indicators</h5>
+                <div class="mb-3">
+                    <div class="text-muted small">Model Accuracy</div>
+                    <div class="fs-4 fw-bold text-success">98.5%</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Model ROC-AUC</div>
+                    <div class="fs-4 fw-bold text-primary">99.6%</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Backend Stack</div>
+                    <div class="fw-semibold text-dark">Python 3 Flask & SQLAlchemy</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">Database</div>
+                    <div class="fw-semibold text-dark">MySQL Server / Relational ORM</div>
+                </div>
+                <div>
+                    <div class="text-muted small">Security Framework</div>
+                    <div class="fw-semibold text-dark">Bcrypt Password Hashing & RBAC</div>
+                </div>
+            </div>
+
+            <div class="card bg-light border p-4 text-center rounded-3">
+                <h6 class="fw-bold mb-2">Ready to evaluate your readiness?</h6>
+                <p class="text-secondary small mb-3">Create your account now to access prediction and eligibility features.</p>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-sm">Register as Student</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

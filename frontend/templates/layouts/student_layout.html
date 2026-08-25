@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block layout_content %}
+<div class="dashboard-wrapper">
+    <!-- Student Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a class="navbar-brand text-white" href="{{ url_for('student.dashboard') }}">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <span>Student Portal</span>
+            </a>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="sidebar-heading">Main Navigation</div>
+            <a href="{{ url_for('student.dashboard') }}" class="sidebar-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="sidebar-heading">Profile & Academics</div>
+            <a href="{{ url_for('student.profile') }}" class="sidebar-link {% if request.endpoint == 'student.profile' %}active{% endif %}">
+                <i class="fa-solid fa-id-card"></i>
+                <span>Personal Profile</span>
+            </a>
+            <a href="{{ url_for('student.academics') }}" class="sidebar-link {% if request.endpoint == 'student.academics' %}active{% endif %}">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Academic Record</span>
+            </a>
+            <a href="{{ url_for('student.skills') }}" class="sidebar-link {% if request.endpoint == 'student.skills' %}active{% endif %}">
+                <i class="fa-solid fa-laptop-code"></i>
+                <span>Skills & Portfolio</span>
+            </a>
+            <a href="{{ url_for('student.resume') }}" class="sidebar-link {% if request.endpoint == 'student.resume' %}active{% endif %}">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Resume Manager</span>
+            </a>
+
+            <div class="sidebar-heading">Intelligence & Analytics</div>
+            <a href="{{ url_for('student.predict') }}" class="sidebar-link {% if request.endpoint == 'student.predict' %}active{% endif %}">
+                <i class="fa-solid fa-wand-magic-sparkles text-warning"></i>
+                <span>ML Prediction</span>
+            </a>
+            <a href="{{ url_for('student.companies') }}" class="sidebar-link {% if request.endpoint == 'student.companies' %}active{% endif %}">
+                <i class="fa-solid fa-building-circle-check"></i>
+                <span>Company Eligibility</span>
+            </a>
+            <a href="{{ url_for('student.skill_gap') }}" class="sidebar-link {% if request.endpoint == 'student.skill_gap' %}active{% endif %}">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Skill-Gap Analysis</span>
+            </a>
+            <a href="{{ url_for('student.recommendations') }}" class="sidebar-link {% if request.endpoint == 'student.recommendations' %}active{% endif %}">
+                <i class="fa-solid fa-thumbs-up"></i>
+                <span>Job Recommendations</span>
+            </a>
+            <a href="{{ url_for('student.reports') }}" class="sidebar-link {% if request.endpoint == 'student.reports' %}active{% endif %}">
+                <i class="fa-solid fa-file-arrow-down"></i>
+                <span>Reports & Exports</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; font-weight: 600; font-size: 0.85rem;">
+                        {{ session.get('user_email', 'S')[0]|upper }}
+                    </div>
+                    <div class="text-truncate" style="max-width: 130px;">
+                        <div class="text-white small fw-bold text-truncate">{{ session.get('user_email') }}</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">Student</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="text-danger p-1" data-bs-toggle="tooltip" title="Log Out">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggleBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="d-none d-sm-block">
+                    <span class="text-secondary small">Academic Year 2025-2026</span>
+                    <span class="mx-2 text-muted">•</span>
+                    <span class="badge badge-soft-primary">Campus Recruitment Portal</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Notifications Dropdown -->
+                {% set unread_notifs = current_user_notifs if current_user_notifs is defined else [] %}
+                <div class="dropdown">
+                    <button class="btn btn-light rounded-circle position-relative p-2" type="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-bell text-secondary"></i>
+                        {% if notifications is defined and notifications|length > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="font-size: 0.65rem;">
+                                {{ notifications|length }}
+                            </span>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2" style="width: 320px; max-height: 380px; overflow-y: auto;">
+                        <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-2 border-bottom">
+                            <span class="fw-bold small">Notifications</span>
+                            <span class="badge badge-soft-primary">{{ notifications|length if notifications is defined else 0 }} New</span>
+                        </div>
+                        {% if notifications is defined and notifications|length > 0 %}
+                            {% for notif in notifications %}
+                                <div class="p-2 mb-1 rounded bg-light border-start border-3 border-{{ notif.type }}" id="notif-item-{{ notif.id }}">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="fw-semibold small">{{ notif.title }}</div>
+                                        <button class="btn btn-link btn-sm text-muted p-0 ms-2 btn-mark-read" data-notif-id="{{ notif.id }}">
+                                            <i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>
+                                        </button>
+                                    </div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">{{ notif.message }}</div>
+                                    {% if notif.link %}
+                                        <a href="{{ notif.link }}" class="small fw-semibold mt-1 d-inline-block">View details &rarr;</a>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-3 text-muted small">No new notifications.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- User Profile Menu -->
+                <div class="dropdown">
+                    <button class="btn btn-light d-flex align-items-center gap-2 p-1 pe-2 rounded-pill" data-bs-toggle="dropdown">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-weight: 600;">
+                            {{ session.get('user_email', 'S')[0]|upper }}
+                        </div>
+                        <span class="small fw-semibold d-none d-md-inline">{{ session.get('user_email', 'Student') }}</span>
+                        <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.7rem;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded" href="{{ url_for('student.profile') }}"><i class="fa-solid fa-user me-2 text-primary"></i> Profile</a></li>
+                        <li><a class="dropdown-item rounded" href="{{ url_for('student.predict') }}"><i class="fa-solid fa-wand-magic-sparkles me-2 text-warning"></i> ML Prediction</a></li>
+                        <li><a class="dropdown-item rounded" href="{{ url_for('student.reports') }}"><i class="fa-solid fa-file-csv me-2 text-success"></i> Reports</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Log Out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash messages inside layout -->
+        <div class="px-4 pt-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                            <div class="d-flex align-items-center">
+                                {% if category == 'success' %}
+                                    <i class="fa-solid fa-circle-check fs-5 me-2"></i>
+                                {% elif category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation fs-5 me-2"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fa-solid fa-triangle-exclamation fs-5 me-2"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info fs-5 me-2"></i>
+                                {% endif %}
+                                <div>{{ message }}</div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Page View Body -->
+        <main class="page-body">
+            {% block student_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

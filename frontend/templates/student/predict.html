@@ -1,0 +1,182 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Placement Prediction - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Placement Prediction Engine</h2>
+            <p class="text-secondary small mb-0">Evaluate your campus recruitment likelihood with our Scikit-Learn ensemble model</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if latest_pred %}
+                <a href="{{ url_for('report.print_student_prediction') }}" target="_blank" class="btn btn-outline-dark">
+                    <i class="fa-solid fa-print me-1"></i> Print Official Report
+                </a>
+                <a href="{{ url_for('report.export_student_predictions_csv') }}" class="btn btn-outline-success">
+                    <i class="fa-solid fa-file-csv me-1"></i> Export History CSV
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Prediction Execution Trigger Card -->
+    <div class="card-custom p-4 mb-4 border-primary border-opacity-25 shadow-sm">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <h5 class="fw-bold text-primary mb-1">
+                    <i class="fa-solid fa-wand-magic-sparkles text-warning me-2"></i> Run Machine Learning Assessment
+                </h5>
+                <p class="text-secondary small mb-0">
+                    Calculates your placement probability using your current CGPA ({{ user.academic_record.cgpa if user.academic_record else '0.0' }}), aptitude score ({{ user.academic_record.aptitude_score if user.academic_record else '0' }}), {{ user.skills.count() }} skills, {{ user.projects.count() }} projects, and {{ user.internships.count() }} internships.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                {% if ready %}
+                    <form method="POST" action="{{ url_for('student.predict') }}" id="predictForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-indigo-custom btn-lg w-100 shadow" id="runPredictionBtn">
+                            <i class="fa-solid fa-bolt me-2"></i> Compute Prediction
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="text-danger small fw-semibold mb-2">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Profile Incomplete
+                    </div>
+                    <a href="{{ url_for('student.profile') }}" class="btn btn-outline-danger btn-sm">
+                        Complete Profile to Unlock &rarr;
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Prediction Results Display -->
+    {% if latest_pred %}
+        <div class="row g-4 mb-4">
+            <!-- Left: Hero Probability Gauge & Role -->
+            <div class="col-lg-5">
+                <div class="prediction-hero-card h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="text-uppercase small fw-bold text-light text-opacity-75">Readiness Classification</span>
+                            <span class="badge badge-soft-{{ latest_pred.badge_class }} fs-6 px-3 py-1">{{ latest_pred.readiness_level }}</span>
+                        </div>
+
+                        <div class="text-center py-2 mb-4">
+                            <div class="gauge-circle mx-auto mb-3" style="--gauge-value: {{ latest_pred.probability }}; width: 160px; height: 160px;">
+                                <div class="gauge-inner" style="width: 128px; height: 128px;">
+                                    <div class="gauge-percentage" style="font-size: 2.2rem;">{{ "%.1f"|format(latest_pred.probability) }}%</div>
+                                    <div class="gauge-label">Placement Likelihood</div>
+                                </div>
+                            </div>
+                            <div class="text-muted small">Generated on {{ latest_pred.created_at.strftime('%d %B %Y, %H:%M UTC') }}</div>
+                        </div>
+
+                        <div class="p-3 bg-dark bg-opacity-75 rounded-3 border border-secondary border-opacity-25 text-center">
+                            <div class="text-muted small mb-1">Recommended Best-Fit Job Role</div>
+                            <div class="fs-5 fw-bold text-info"><i class="fa-solid fa-briefcase me-2"></i> {{ latest_pred.recommended_role }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between text-muted small">
+                        <span>Algorithm: Soft-Voting Ensemble</span>
+                        <span>StandardScaler Pipeline</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Explainable Strengths & Improvement Areas -->
+            <div class="col-lg-7">
+                <div class="card-custom h-100 p-4">
+                    <h5 class="fw-bold mb-4 border-bottom pb-2">Profile Factor Breakdown</h5>
+
+                    <!-- Key Strengths -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-success mb-2">
+                            <i class="fa-solid fa-circle-check me-2"></i> Primary Strengths
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for strength in latest_pred.strengths %}
+                                <div class="list-group-item px-0 py-2 border-0 d-flex gap-2 small text-secondary">
+                                    <i class="fa-solid fa-check text-success mt-1"></i>
+                                    <div>{{ strength }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Improvement Areas -->
+                    <div>
+                        <h6 class="fw-bold text-warning mb-2">
+                            <i class="fa-solid fa-arrow-trend-up me-2"></i> Recommended Action Items & Improvements
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for item in latest_pred.improvements %}
+                                <div class="list-group-item px-0 py-2 border-0 d-flex gap-2 small text-secondary">
+                                    <i class="fa-solid fa-lightbulb text-warning mt-1"></i>
+                                    <div>{{ item }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Links -->
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <a href="{{ url_for('student.companies') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fa-solid fa-building me-1"></i> Check Eligible Companies
+                        </a>
+                        <a href="{{ url_for('student.skill_gap') }}" class="btn btn-outline-warning text-dark btn-sm">
+                            <i class="fa-solid fa-layer-group me-1"></i> Explore Skill Gaps
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Prediction History Table -->
+    <div class="card-custom p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Prediction History Log</h5>
+            <span class="badge badge-soft-secondary">{{ predictions_history|length }} Total Assessments</span>
+        </div>
+
+        {% if predictions_history %}
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Assessment Date</th>
+                            <th>Probability</th>
+                            <th>Readiness Level</th>
+                            <th>Target Role</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions_history %}
+                            <tr>
+                                <td class="text-secondary small">{{ pred.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                                <td class="fw-bold text-primary">{{ "%.1f"|format(pred.probability) }}%</td>
+                                <td>
+                                    <span class="badge badge-soft-{{ pred.badge_class }}">{{ pred.readiness_level }}</span>
+                                </td>
+                                <td class="fw-semibold text-dark">{{ pred.recommended_role }}</td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Recorded</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted small">
+                No predictions recorded yet. Run your first assessment above!
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

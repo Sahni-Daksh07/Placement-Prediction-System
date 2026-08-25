@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}403 Forbidden - Placement Prediction System{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="py-5 max-w-600 mx-auto">
+        <div class="text-danger mb-3">
+            <i class="fa-solid fa-lock fs-1" style="font-size: 4rem !important;"></i>
+        </div>
+        <h1 class="display-4 fw-bold text-dark mb-2">403</h1>
+        <h3 class="fw-bold mb-3">Access Forbidden</h3>
+        <p class="text-secondary mb-4">
+            You do not have administrative or authorization privileges to access this requested section.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{{ url_for('public.index') }}" class="btn btn-primary-custom px-4">
+                Return to Home
+            </a>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('admin.dashboard' if session.get('user_role') == 'admin' else 'student.dashboard') }}" class="btn btn-outline-secondary px-4">
+                    My Dashboard
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

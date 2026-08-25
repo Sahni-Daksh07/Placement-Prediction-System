@@ -1,0 +1,273 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Dashboard - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <!-- Welcome Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Welcome back, {{ profile.full_name if profile else user.email }}! 👋</h2>
+            <p class="text-secondary small mb-0">
+                <span class="badge badge-soft-primary me-2">{{ profile.branch if profile else 'Engineering' }}</span>
+                <span>Semester {{ profile.semester if profile else '6' }}</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('student.predict') }}" class="btn btn-indigo-custom shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Run Prediction
+            </a>
+            <a href="{{ url_for('student.reports') }}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-file-export me-1"></i> Reports
+            </a>
+        </div>
+    </div>
+
+    <!-- Profile Completion Alert if < 100% -->
+    {% if completion_pct < 100 %}
+    <div class="card bg-white border border-primary border-opacity-25 shadow-sm rounded-3 p-3 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold small text-primary"><i class="fa-solid fa-circle-notch me-1"></i> Profile Completion Level</span>
+                    <span class="fw-bold small text-primary">{{ completion_pct }}%</span>
+                </div>
+                <div class="progress" style="height: 7px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ completion_pct }}%;"></div>
+                </div>
+            </div>
+            <a href="{{ url_for('student.profile') }}" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                Complete Profile &rarr;
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Top KPI Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Prediction Probability Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon primary">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="stat-title">Placement Score</div>
+                    <div class="stat-value text-primary">
+                        {{ "%.1f"|format(latest_pred.probability) if latest_pred else "N/A" }}%
+                    </div>
+                    <div class="stat-subtitle">
+                        {% if latest_pred %}
+                            <span class="badge badge-soft-{{ latest_pred.badge_class }}">{{ latest_pred.readiness_level }} Readiness</span>
+                        {% else %}
+                            <a href="{{ url_for('student.predict') }}" class="text-primary fw-semibold">Generate prediction</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Recommended Role -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon indigo">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="stat-title">Suggested Career Role</div>
+                    <div class="stat-value fs-5 text-indigo text-truncate" title="{{ latest_pred.recommended_role if latest_pred else 'Software Engineer' }}">
+                        {{ latest_pred.recommended_role if latest_pred else 'Pending Evaluation' }}
+                    </div>
+                    <div class="stat-subtitle text-muted">Based on skills & profile</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Eligible Companies -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon success">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="stat-title">Eligible Recruiters</div>
+                    <div class="stat-value text-success">{{ eligible_count }}</div>
+                    <div class="stat-subtitle">
+                        <a href="{{ url_for('student.companies') }}" class="text-success fw-semibold">View criteria status &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Missing Skills -->
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card h-100">
+                <div class="stat-icon warning">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="stat-title">Skill Improvements</div>
+                    <div class="stat-value text-warning">{{ missing_skills_count }}</div>
+                    <div class="stat-subtitle">
+                        <a href="{{ url_for('student.skill_gap') }}" class="text-warning fw-semibold">View skill gaps &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row: Chart & Prediction Overview -->
+    <div class="row g-4 mb-4">
+        <!-- Left: Prediction Progress Chart -->
+        <div class="col-lg-8">
+            <div class="card-custom h-100">
+                <div class="card-header-custom">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-primary"></i>
+                        <span>Placement Readiness Trajectory</span>
+                    </div>
+                    <span class="badge badge-soft-secondary">Historical Evaluations</span>
+                </div>
+                <div class="card-body-custom">
+                    {% if chart_data and chart_data|length > 0 %}
+                        <div style="height: 280px;">
+                            <canvas id="studentPredictionChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="text-muted mb-3"><i class="fa-solid fa-chart-line fs-1 opacity-50"></i></div>
+                            <h6 class="fw-bold">No Prediction Records Yet</h6>
+                            <p class="text-secondary small mb-3">Complete your academic profile and technical skills to generate your first ML prediction.</p>
+                            <a href="{{ url_for('student.predict') }}" class="btn btn-primary-custom btn-sm">Run First Assessment</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Latest Prediction Snapshot -->
+        <div class="col-lg-4">
+            {% if latest_pred %}
+                <div class="prediction-hero-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-uppercase small fw-bold text-light text-opacity-75">Latest Assessment</span>
+                            <span class="badge badge-soft-{{ latest_pred.badge_class }}">{{ latest_pred.readiness_level }}</span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="gauge-circle" style="--gauge-value: {{ latest_pred.probability }};">
+                                <div class="gauge-inner">
+                                    <div class="gauge-percentage">{{ "%.0f"|format(latest_pred.probability) }}%</div>
+                                    <div class="gauge-label">Likelihood</div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-light text-opacity-75 small">Target Role</div>
+                                <div class="fw-bold text-white small">{{ latest_pred.recommended_role }}</div>
+                                <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                    Evaluated: {{ latest_pred.created_at.strftime('%d %b %Y') }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-top border-secondary border-opacity-25 pt-3">
+                            <div class="small fw-semibold text-light mb-2">Key Strength:</div>
+                            <div class="small text-light text-opacity-75 mb-3">
+                                <i class="fa-solid fa-circle-check text-success me-1"></i>
+                                {{ latest_pred.strengths[0] if latest_pred.strengths else 'Good academic foundation.' }}
+                            </div>
+
+                            <div class="small fw-semibold text-light mb-2">Recommended Next Step:</div>
+                            <div class="small text-light text-opacity-75">
+                                <i class="fa-solid fa-arrow-trend-up text-warning me-1"></i>
+                                {{ latest_pred.improvements[0] if latest_pred.improvements else 'Keep practicing algorithmic challenges.' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-2">
+                        <a href="{{ url_for('student.predict') }}" class="btn btn-outline-light btn-sm w-100">
+                            Full Prediction Analysis &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card-custom h-100 p-4 text-center d-flex flex-column justify-content-center">
+                    <div class="feature-icon-box mx-auto mb-3">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">ML Placement Estimator</h5>
+                    <p class="text-secondary small mb-4">
+                        Run our Scikit-Learn prediction pipeline to calculate your probability and receive tailored recommendations.
+                    </p>
+                    <a href="{{ url_for('student.predict') }}" class="btn btn-primary-custom">
+                        Run ML Assessment
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Action Links Grid -->
+    <div class="row g-3">
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('student.academics') }}" class="card-custom p-3 d-flex align-items-center gap-3 text-dark">
+                <div class="stat-icon primary p-2" style="width: 42px; height: 42px; font-size: 1.1rem;">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold small">Academic Record</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">CGPA: {{ academic.cgpa if academic else '0.0' }}</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('student.skills') }}" class="card-custom p-3 d-flex align-items-center gap-3 text-dark">
+                <div class="stat-icon success p-2" style="width: 42px; height: 42px; font-size: 1.1rem;">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold small">Technical Skills</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ user.skills.count() }} Added</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('student.resume') }}" class="card-custom p-3 d-flex align-items-center gap-3 text-dark">
+                <div class="stat-icon warning p-2" style="width: 42px; height: 42px; font-size: 1.1rem;">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold small">Resume Status</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ 'Uploaded' if user.resume else 'Not Uploaded' }}</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('student.recommendations') }}" class="card-custom p-3 d-flex align-items-center gap-3 text-dark">
+                <div class="stat-icon indigo p-2" style="width: 42px; height: 42px; font-size: 1.1rem;">
+                    <i class="fa-solid fa-thumbs-up"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold small">Recommendations</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Explore top matches</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const labels = {{ chart_labels|tojson if chart_labels is defined else [] }};
+    const data = {{ chart_data|tojson if chart_data is defined else [] }};
+    renderStudentPredictionChart('studentPredictionChart', labels, data);
+});
+</script>
+{% endblock %}

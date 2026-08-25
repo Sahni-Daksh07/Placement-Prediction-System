@@ -1,0 +1,152 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Company Eligibility - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Recruitment Eligibility Checker</h2>
+            <p class="text-secondary small mb-0">Evaluate your eligibility criteria fit for active campus recruiting organizations</p>
+        </div>
+        <a href="{{ url_for('report.export_student_eligibility_csv') }}" class="btn btn-outline-success">
+            <i class="fa-solid fa-file-csv me-1"></i> Export Eligibility CSV
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card-custom p-3 mb-4 bg-light">
+        <form method="GET" action="{{ url_for('student.companies') }}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="role" class="form-control form-control-sm" placeholder="Filter by Job Role (e.g. Developer, Analyst, SDE)..." value="{{ role_filter }}">
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All Companies ({{ (eligible_comps|length) + (ineligible_comps|length) }})</option>
+                    <option value="eligible" {% if status_filter == 'eligible' %}selected{% endif %}>Eligible Only ({{ eligible_comps|length }})</option>
+                    <option value="ineligible" {% if status_filter == 'ineligible' %}selected{% endif %}>Ineligible Only ({{ ineligible_comps|length }})</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom btn-sm flex-fill">Apply Filter</button>
+                <a href="{{ url_for('student.companies') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabbed or Grouped Results -->
+    {% if not status_filter or status_filter == 'eligible' %}
+        <!-- Section: Eligible Companies -->
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h4 class="fw-bold mb-0 text-success"><i class="fa-solid fa-circle-check me-2"></i> Companies You Are Eligible For</h4>
+                <span class="badge bg-success text-white">{{ eligible_comps|length }} Available</span>
+            </div>
+
+            {% if eligible_comps %}
+                <div class="row g-3">
+                    {% for item in eligible_comps %}
+                        {% set comp = item.company %}
+                        {% set crit = item.criteria %}
+                        <div class="col-lg-6">
+                            <div class="card-custom p-4 h-100 border-start border-4 border-success">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1 text-dark">{{ comp.name }}</h5>
+                                        <div class="text-primary fw-semibold small">{{ crit.job_role }}</div>
+                                    </div>
+                                    <span class="badge badge-soft-success px-3 py-1">Eligible</span>
+                                </div>
+
+                                <div class="row g-2 small text-secondary my-2 p-2 bg-light rounded-3">
+                                    <div class="col-6"><strong>Package:</strong> {{ crit.package_range }}</div>
+                                    <div class="col-6"><strong>Min CGPA:</strong> {{ crit.min_cgpa }}</div>
+                                    <div class="col-6"><strong>Max Backlogs:</strong> {{ crit.max_backlogs }}</div>
+                                    <div class="col-6"><strong>Match Score:</strong> <span class="text-success fw-bold">{{ item.match_percentage }}%</span></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="small fw-semibold text-secondary mb-1">Eligible Branches:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for branch in crit.eligible_branches %}
+                                            <span class="badge bg-secondary bg-opacity-10 text-dark border small">{{ branch }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="small fw-semibold text-secondary mb-1">Matching Skills:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for skill in item.matching_skills %}
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small">
+                                                <i class="fa-solid fa-check me-1"></i>{{ skill }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card p-4 text-center bg-light border-0 rounded-3 text-muted small">
+                    No eligible companies found based on current criteria. Review the ineligibility reasons below to see what to improve!
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if not status_filter or status_filter == 'ineligible' %}
+        <!-- Section: Ineligible Companies with Exact Diagnostics -->
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h4 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-circle-xmark me-2"></i> Companies Currently Ineligible</h4>
+                <span class="badge bg-danger text-white">{{ ineligible_comps|length }} Listed</span>
+            </div>
+
+            {% if ineligible_comps %}
+                <div class="row g-3">
+                    {% for item in ineligible_comps %}
+                        {% set comp = item.company %}
+                        {% set crit = item.criteria %}
+                        <div class="col-lg-6">
+                            <div class="card-custom p-4 h-100 border-start border-4 border-danger">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1 text-dark">{{ comp.name }}</h5>
+                                        <div class="text-secondary fw-semibold small">{{ crit.job_role }}</div>
+                                    </div>
+                                    <span class="badge badge-soft-danger px-3 py-1">Ineligible</span>
+                                </div>
+
+                                <div class="row g-2 small text-secondary my-2 p-2 bg-light rounded-3">
+                                    <div class="col-6"><strong>Package:</strong> {{ crit.package_range }}</div>
+                                    <div class="col-6"><strong>Min CGPA:</strong> {{ crit.min_cgpa }}</div>
+                                    <div class="col-6"><strong>Max Backlogs:</strong> {{ crit.max_backlogs }}</div>
+                                    <div class="col-6"><strong>Profile Fit:</strong> {{ item.match_percentage }}%</div>
+                                </div>
+
+                                <!-- Specific Root Cause Diagnostics -->
+                                <div class="p-3 bg-danger bg-opacity-10 rounded-3 border border-danger border-opacity-25 mt-3">
+                                    <div class="fw-bold text-danger small mb-1">
+                                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Exact Reason(s) for Ineligibility:
+                                    </div>
+                                    <ul class="mb-0 ps-3 small text-danger">
+                                        {% for reason in item.reasons %}
+                                            <li class="mb-1">{{ reason }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card p-4 text-center bg-light border-0 rounded-3 text-muted small">
+                    No ineligible companies found. Great job!
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

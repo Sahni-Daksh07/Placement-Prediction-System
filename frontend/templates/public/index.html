@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Placement Prediction System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 text-center text-lg-start">
+                <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-50 px-3 py-2 rounded-pill mb-3 fw-semibold">
+                    <i class="fa-solid fa-brain me-1"></i> AI-Powered Campus Recruitment Suite
+                </span>
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    Predict Your Placement Readiness with Machine Learning
+                </h1>
+                <p class="lead text-light text-opacity-75 mb-4">
+                    Bridge the gap between academic performance and corporate hiring standards. Evaluate your placement probability, discover missing technical skills, and unlock recruitment opportunities with precision.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-lg px-4 shadow">
+                        <i class="fa-solid fa-rocket me-2"></i> Get Started Free
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Sign In
+                    </a>
+                    <a href="{{ url_for('public.about') }}" class="btn btn-link text-light text-decoration-none d-flex align-items-center">
+                        Learn More <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-5">
+                <div class="card bg-dark bg-opacity-75 border border-secondary border-opacity-25 shadow-lg rounded-4 p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-center border-bottom border-secondary border-opacity-25 pb-3 mb-3">
+                        <div>
+                            <div class="text-uppercase text-muted small fw-bold">Live Model Benchmark</div>
+                            <h5 class="mb-0 fw-bold">Scikit-Learn Ensemble</h5>
+                        </div>
+                        <span class="badge bg-success text-white px-2 py-1"><i class="fa-solid fa-circle-check me-1"></i> 98.5% Accuracy</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-secondary">Student Readiness Index</span>
+                            <span class="fw-bold text-primary">High (86.4%)</span>
+                        </div>
+                        <div class="progress" style="height: 8px; background-color: #334155;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: 86.4%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-dark border border-secondary border-opacity-25 mb-3">
+                        <div class="small text-muted mb-1">Recommended Career Path:</div>
+                        <div class="fw-bold text-info"><i class="fa-solid fa-code me-2"></i> Software Development Engineer (SDE)</div>
+                    </div>
+
+                    <div class="row g-2 text-center small">
+                        <div class="col-6">
+                            <div class="p-2 rounded bg-secondary bg-opacity-10 border border-secondary border-opacity-25">
+                                <div class="fw-bold text-white fs-6">{{ total_students }}+</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Students Enrolled</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded bg-secondary bg-opacity-10 border border-secondary border-opacity-25">
+                                <div class="fw-bold text-white fs-6">{{ total_companies }}+</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Recruiters Active</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- System Feature Cards -->
+<section class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="badge badge-soft-primary px-3 py-1 mb-2">Core Features</span>
+            <h2 class="fw-bold">Everything You Need For Campus Placement Success</h2>
+            <p class="text-secondary">Designed specifically for engineering students and college Training & Placement Officers (TPO).</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">ML Placement Probability</h5>
+                    <p class="text-secondary small mb-3">
+                        Utilizes logistic regression and ensemble learning to calculate calibrated placement probability based on your CGPA, aptitude scores, projects, and certifications.
+                    </p>
+                    <span class="badge badge-soft-primary">Deterministic Pipeline</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4">
+                    <div class="feature-icon-box" style="background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #059669;">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Company Eligibility Checker</h5>
+                    <p class="text-secondary small mb-3">
+                        Instantly check whether you meet the cut-off criteria for top recruiters like Google, Microsoft, TCS, Infosys, and Deloitte, with exact ineligibility diagnostics.
+                    </p>
+                    <span class="badge badge-soft-success">Real-Time Matching</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4">
+                    <div class="feature-icon-box" style="background: linear-gradient(135deg, #fdf4ff, #fae8ff); color: #9333ea;">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Skill-Gap Diagnostics</h5>
+                    <p class="text-secondary small mb-3">
+                        Identify missing technical and soft skills demanded by campus hiring drives, with prioritized learning pathways and curated certification roadmaps.
+                    </p>
+                    <span class="badge badge-soft-info">Actionable Guidance</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4">
+                    <div class="feature-icon-box" style="background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #d97706;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Secure PDF Resume Vault</h5>
+                    <p class="text-secondary small mb-3">
+                        Store and manage your verified PDF resumes with MIME-level verification, size limits, and role-based isolated access security.
+                    </p>
+                    <span class="badge badge-soft-warning">RBAC Protected</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4">
+                    <div class="feature-icon-box" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #2563eb;">
+                        <i class="fa-solid fa-file-export"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Exportable CSV & PDF Reports</h5>
+                    <p class="text-secondary small mb-3">
+                        Download comprehensive student profile summaries, prediction histories, eligibility matrices, and skill-gap breakdowns in CSV and printable formats.
+                    </p>
+                    <span class="badge badge-soft-primary">Compliance Ready</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card-custom h-100 p-4">
+                    <div class="feature-icon-box" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #dc2626;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Administrative Control Hub</h5>
+                    <p class="text-secondary small mb-3">
+                        Empowers college placement administrators to oversee student rosters, configure recruitment criteria, review live analytics, and inspect audit logs.
+                    </p>
+                    <span class="badge badge-soft-danger">Admin Dashboard</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-white border-top border-bottom border-light">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="badge badge-soft-info px-3 py-1 mb-2">Workflow</span>
+            <h2 class="fw-bold">How Placement Predictor Works</h2>
+            <p class="text-secondary">A streamlined 4-step workflow to evaluate and improve your campus placement readiness.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h5 class="fw-bold mt-2 mb-2">Create Account</h5>
+                    <p class="text-secondary small mb-0">Register with your engineering branch, semester, and academic email address.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h5 class="fw-bold mt-2 mb-2">Update Portfolio</h5>
+                    <p class="text-secondary small mb-0">Enter your CGPA, aptitude scores, skills, certifications, internships, and upload your resume.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h5 class="fw-bold mt-2 mb-2">Run Prediction</h5>
+                    <p class="text-secondary small mb-0">Our trained ML ensemble estimates your placement probability and readiness tier.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h5 class="fw-bold mt-2 mb-2">Act On Insights</h5>
+                    <p class="text-secondary small mb-0">View company eligibility, close identified skill gaps, and apply to recommended roles.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Partner Recruiters Section -->
+{% if featured_companies %}
+<section class="py-5 bg-light">
+    <div class="container py-2 text-center">
+        <div class="text-muted text-uppercase small fw-bold letter-spacing mb-4">Sample Active Recruiters on Campus</div>
+        <div class="row g-3 justify-content-center align-items-center">
+            {% for comp in featured_companies %}
+                <div class="col-lg-2 col-md-3 col-6">
+                    <div class="card p-3 border-0 shadow-sm rounded-3 bg-white">
+                        <div class="fw-bold text-dark text-truncate">{{ comp.name }}</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">{{ comp.criteria.first().package_range if comp.criteria.first() else 'Active' }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Call to Action Banner -->
+<section class="py-5" style="background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);">
+    <div class="container py-4 text-center text-white">
+        <h2 class="display-6 fw-bold mb-3">Ready to Elevate Your Placement Strategy?</h2>
+        <p class="lead text-light text-opacity-75 mb-4 max-w-700 mx-auto">
+            Join students and placement cells leveraging machine learning for targeted career preparation.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-lg px-4 shadow">
+                Create Student Profile
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+                Placement Cell Login
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

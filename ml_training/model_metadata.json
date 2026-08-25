@@ -1,0 +1,168 @@
+{
+    "model_name": "EnsemblePlacementPredictor_v1.1",
+    "algorithm": "StandardScaler + SoftVoting (LogisticRegressionCV, RandomForest, GradientBoosting)",
+    "metrics": {
+        "accuracy": 0.9852,
+        "precision": 0.9858,
+        "recall": 0.9987,
+        "f1_score": 0.9922,
+        "roc_auc": 0.9962
+    },
+    "features": [
+        "CGPA",
+        "Internships",
+        "Projects",
+        "Workshops_Certifications",
+        "AptitudeTestScore",
+        "SoftSkillsRating",
+        "ExtracurricularActivities",
+        "PlacementTraining",
+        "SSC_Marks",
+        "HSC_Marks",
+        "Backlogs",
+        "Attendance",
+        "TechnicalSkillsCount"
+    ],
+    "feature_importances": {
+        "CGPA": 0.151,
+        "Internships": 0.0249,
+        "Projects": 0.0321,
+        "Workshops_Certifications": 0.0248,
+        "AptitudeTestScore": 0.0984,
+        "SoftSkillsRating": 0.0421,
+        "ExtracurricularActivities": 0.0088,
+        "PlacementTraining": 0.0079,
+        "SSC_Marks": 0.0864,
+        "HSC_Marks": 0.063,
+        "Backlogs": 0.3546,
+        "Attendance": 0.0598,
+        "TechnicalSkillsCount": 0.0461
+    },
+    "feature_means": {
+        "CGPA": 8.432161,
+        "Internships": 1.0357,
+        "Projects": 2.1292,
+        "Workshops_Certifications": 1.7903,
+        "AptitudeTestScore": 82.4449,
+        "SoftSkillsRating": 3.4908300000000003,
+        "ExtracurricularActivities": 0.553,
+        "PlacementTraining": 0.7033,
+        "SSC_Marks": 83.66093000000001,
+        "HSC_Marks": 82.98361,
+        "Backlogs": 0.5556,
+        "Attendance": 84.48881999999999,
+        "TechnicalSkillsCount": 5.0486
+    },
+    "feature_stds": {
+        "CGPA": 0.7499889521998588,
+        "Internships": 0.9963557509636043,
+        "Projects": 1.2256661803927593,
+        "Workshops_Certifications": 1.2562976312856111,
+        "AptitudeTestScore": 9.77383992014799,
+        "SoftSkillsRating": 0.6902380415156756,
+        "ExtracurricularActivities": 0.49720792589434576,
+        "PlacementTraining": 0.4568259832779871,
+        "SSC_Marks": 8.603093272566888,
+        "HSC_Marks": 9.064333432854188,
+        "Backlogs": 0.9457262182090442,
+        "Attendance": 8.072998596446913,
+        "TechnicalSkillsCount": 2.2665285692387642
+    },
+    "readiness_thresholds": {
+        "Low": {
+            "min": 0,
+            "max": 49.99,
+            "badge": "danger",
+            "description": "Needs substantial improvement across fundamentals and projects."
+        },
+        "Moderate": {
+            "min": 50,
+            "max": 69.99,
+            "badge": "warning",
+            "description": "On track; strengthen interview prep, DSA, and technical depth."
+        },
+        "High": {
+            "min": 70,
+            "max": 84.99,
+            "badge": "info",
+            "description": "Competitive profile with solid academic and project credentials."
+        },
+        "Excellent": {
+            "min": 85,
+            "max": 100,
+            "badge": "success",
+            "description": "Outstanding candidate ready for tier-1 product and consulting firms."
+        }
+    },
+    "job_roles_mapping": {
+        "Software Development Engineer (SDE)": [
+            "Python",
+            "Java",
+            "C++",
+            "Data Structures",
+            "Algorithms",
+            "SQL",
+            "Git"
+        ],
+        "Full Stack Web Developer": [
+            "JavaScript",
+            "React",
+            "Node.js",
+            "HTML/CSS",
+            "Express",
+            "MongoDB",
+            "REST APIs"
+        ],
+        "Data Scientist / AI Engineer": [
+            "Python",
+            "Machine Learning",
+            "Data Analysis",
+            "Pandas",
+            "SQL",
+            "Deep Learning",
+            "Statistics"
+        ],
+        "Cloud & DevOps Engineer": [
+            "Linux",
+            "Docker",
+            "AWS",
+            "Kubernetes",
+            "CI/CD",
+            "Python",
+            "Networking"
+        ],
+        "Data Analyst / Business Intelligence": [
+            "SQL",
+            "Excel",
+            "PowerBI",
+            "Tableau",
+            "Python",
+            "Statistics",
+            "Communication"
+        ],
+        "Cybersecurity Analyst": [
+            "Network Security",
+            "Linux",
+            "Cryptography",
+            "Ethical Hacking",
+            "Python",
+            "SOC"
+        ],
+        "Quality Assurance (QA) Automation Engineer": [
+            "Selenium",
+            "Java",
+            "Python",
+            "Test Automation",
+            "SQL",
+            "Jira"
+        ],
+        "Systems & Embedded Engineer": [
+            "C",
+            "C++",
+            "Microcontrollers",
+            "Embedded Systems",
+            "RTOS",
+            "Linux"
+        ]
+    }
+}

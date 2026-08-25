@@ -1,0 +1,88 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Resume Management - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Resume Management</h2>
+            <p class="text-secondary small mb-0">Upload and manage your official PDF resume for campus placement drives</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <!-- Upload Box -->
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i> Upload PDF Resume</h5>
+                
+                <form method="POST" action="{{ url_for('student.resume') }}" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+
+                    <div class="p-4 border border-2 border-dashed rounded-3 text-center bg-light mb-3">
+                        <i class="fa-solid fa-file-pdf fs-1 text-danger mb-2"></i>
+                        <h6 class="fw-bold mb-1">Select your PDF resume</h6>
+                        <p class="text-muted small mb-3">Only .pdf format accepted • Max file size: 5 MB</p>
+                        
+                        <div class="d-flex justify-content-center">
+                            {{ form.resume_file(class="form-control form-control-sm max-w-400", accept=".pdf,application/pdf") }}
+                        </div>
+                        {% for error in form.resume_file.errors %}
+                            <div class="text-danger small mt-2">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary-custom px-4 shadow-sm w-100") }}
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Current Resume Status Card -->
+            <div class="card-custom p-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Active Resume Document</h5>
+                
+                {% if resume %}
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 border mb-3">
+                        <div class="text-danger fs-1 flex-shrink-0">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div class="overflow-hidden flex-grow-1">
+                            <div class="fw-bold text-dark text-truncate" title="{{ resume.original_name }}">{{ resume.original_name }}</div>
+                            <div class="text-muted small">{{ "%.2f"|format(resume.file_size / (1024 * 1024)) }} MB • Verified PDF</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Uploaded on: {{ resume.uploaded_at.strftime('%d %b %Y, %H:%M') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('student.download_resume') }}" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="fa-solid fa-download me-1"></i> Download Resume
+                        </a>
+                        <form method="POST" action="{{ url_for('student.delete_resume') }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete your uploaded resume?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="fa-solid fa-trash me-1"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-file-circle-xmark fs-1 mb-2 opacity-50"></i>
+                        <h6 class="fw-bold">No Resume Uploaded</h6>
+                        <p class="small text-secondary mb-0">Upload your PDF resume to complete your placement profile.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Security & Guidelines Note -->
+            <div class="card bg-light border p-3 mt-3 rounded-3">
+                <h6 class="fw-bold small text-dark mb-2"><i class="fa-solid fa-shield-halved text-success me-1"></i> Document Security Guarantee</h6>
+                <p class="small text-secondary mb-0">
+                    Your resume is encrypted and protected with role-based access control. Only you and authorized campus placement administrators can download this file.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

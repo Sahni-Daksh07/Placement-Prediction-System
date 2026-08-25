@@ -1,0 +1,117 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Personal Profile - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Personal Profile</h2>
+            <p class="text-secondary small mb-0">Maintain your contact information and engineering branch enrollment</p>
+        </div>
+        <span class="badge badge-soft-primary px-3 py-2">Completion: {{ completion_pct }}%</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-custom p-4">
+                <form method="POST" action="{{ url_for('student.profile') }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ form.full_name.label(class="form-label fw-semibold") }}
+                            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else "")) }}
+                            {% for error in form.full_name.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email Address (Read-Only)</label>
+                            <input type="text" class="form-control bg-light" value="{{ user.email }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ form.phone.label(class="form-label fw-semibold") }}
+                            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+91 9876543210") }}
+                            {% for error in form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.dob.label(class="form-label fw-semibold") }}
+                            {{ form.dob(class="form-control" + (" is-invalid" if form.dob.errors else ""), type="date") }}
+                            {% for error in form.dob.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            {{ form.branch.label(class="form-label fw-semibold") }}
+                            {{ form.branch(class="form-select" + (" is-invalid" if form.branch.errors else "")) }}
+                            {% for error in form.branch.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-5">
+                            {{ form.semester.label(class="form-label fw-semibold") }}
+                            {{ form.semester(class="form-select" + (" is-invalid" if form.semester.errors else "")) }}
+                            {% for error in form.semester.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.address.label(class="form-label fw-semibold") }}
+                        {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), rows=3, placeholder="City, State, Country...") }}
+                        {% for error in form.address.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary-custom px-4 shadow-sm") }}
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-custom p-4 mb-3">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Profile Overview</h5>
+                <div class="text-center py-3">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center shadow mb-2" style="width: 72px; height: 72px; font-size: 1.8rem; font-weight: 700;">
+                        {{ profile.full_name[0]|upper if profile and profile.full_name else 'S' }}
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ profile.full_name if profile else user.email }}</h5>
+                    <div class="badge badge-soft-primary mb-2">{{ profile.branch if profile else 'Engineering' }}</div>
+                    <div class="text-muted small">Semester {{ profile.semester if profile else '6' }}</div>
+                </div>
+
+                <div class="border-top pt-3 small">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Account Type:</span>
+                        <span class="fw-semibold text-dark">Verified Student</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Registered:</span>
+                        <span class="text-dark">{{ user.created_at.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-secondary">Resume Upload:</span>
+                        <span class="badge {{ 'bg-success' if user.resume else 'bg-secondary' }}">
+                            {{ 'Verified' if user.resume else 'Pending' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

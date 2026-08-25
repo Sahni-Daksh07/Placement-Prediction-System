@@ -1,0 +1,247 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block title %}Student Details - {{ profile.full_name if profile else student.email }}{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{{ url_for('admin.students') }}" class="small text-muted text-decoration-none mb-1 d-inline-block">
+                &larr; Back to Students Roster
+            </a>
+            <h2 class="fw-bold mb-0">{{ profile.full_name if profile else 'Student Profile' }}</h2>
+            <div class="text-secondary small">{{ student.email }} • Registered on {{ student.created_at.strftime('%d %b %Y') }}</div>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="POST" action="{{ url_for('admin.toggle_student_status', student_id=student.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn {{ 'btn-outline-warning' if student.is_active else 'btn-outline-success' }}">
+                    {{ 'Deactivate Account' if student.is_active else 'Activate Account' }}
+                </button>
+            </form>
+            {% if student.resume %}
+                <a href="{{ url_for('admin.download_student_resume', student_id=student.id) }}" class="btn btn-primary-custom">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Download PDF Resume
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Overview Demographics & Academics Row -->
+    <div class="row g-4 mb-4">
+        <!-- Profile Demographics Card -->
+        <div class="col-lg-4">
+            <div class="card-custom p-4 h-100">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Personal Demographics</h5>
+                <div class="small mb-3">
+                    <div class="text-muted">Full Name</div>
+                    <div class="fw-bold fs-6">{{ profile.full_name if profile else 'N/A' }}</div>
+                </div>
+                <div class="small mb-3">
+                    <div class="text-muted">Branch & Semester</div>
+                    <div class="fw-bold text-primary">{{ profile.branch if profile else 'N/A' }} • Sem {{ profile.semester if profile else 'N/A' }}</div>
+                </div>
+                <div class="small mb-3">
+                    <div class="text-muted">Phone Number</div>
+                    <div>{{ profile.phone if profile and profile.phone else 'Not Provided' }}</div>
+                </div>
+                <div class="small mb-3">
+                    <div class="text-muted">Date of Birth</div>
+                    <div>{{ profile.dob.strftime('%d %b %Y') if profile and profile.dob else 'Not Provided' }}</div>
+                </div>
+                <div class="small mb-3">
+                    <div class="text-muted">Address</div>
+                    <div>{{ profile.address if profile and profile.address else 'Not Provided' }}</div>
+                </div>
+                <div class="small">
+                    <div class="text-muted">Resume Document</div>
+                    <div>
+                        {% if student.resume %}
+                            <span class="badge badge-soft-success">Verified PDF Uploaded</span>
+                        {% else %}
+                            <span class="badge badge-soft-danger">Missing Resume</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Track Record -->
+        <div class="col-lg-8">
+            <div class="card-custom p-4 h-100">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Academic Performance Metrics</h5>
+                <div class="row g-3 text-center mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">CGPA</div>
+                            <div class="fs-4 fw-bold text-primary">{{ academic.cgpa if academic else '0.0' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Active Backlogs</div>
+                            <div class="fs-4 fw-bold {{ 'text-danger' if academic and academic.backlogs > 0 else 'text-success' }}">
+                                {{ academic.backlogs if academic else 0 }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Aptitude Score</div>
+                            <div class="fs-4 fw-bold text-success">{{ academic.aptitude_score if academic else 0 }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="text-muted small">Attendance %</div>
+                            <div class="fs-4 fw-bold text-info">{{ academic.attendance if academic else 0 }}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills Tags -->
+                <div class="mb-3">
+                    <div class="fw-bold small text-dark mb-2">Technical & Soft Skills ({{ skills|length }} total)</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for s in skills %}
+                            <span class="skill-tag">
+                                {{ s.skill.name }} <span class="badge bg-secondary bg-opacity-25 text-dark" style="font-size: 0.65rem;">{{ s.proficiency_level }}</span>
+                            </span>
+                        {% else %}
+                            <span class="text-muted small">No skills registered.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects, Internships, Certifications Row -->
+    <div class="row g-4 mb-4">
+        <!-- Projects -->
+        <div class="col-lg-6">
+            <div class="card-custom p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-code text-primary me-2"></i> Technical Projects ({{ projects|length }})</h5>
+                {% if projects %}
+                    <ul class="list-group list-group-flush small">
+                        {% for proj in projects %}
+                            <li class="list-group-item px-0 py-2">
+                                <div class="fw-bold text-dark">{{ proj.title }}</div>
+                                <div class="badge badge-soft-success mb-1">{{ proj.tech_stack }}</div>
+                                <div class="text-secondary">{{ proj.description }}</div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small">No projects listed.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Internships & Certifications -->
+        <div class="col-lg-6">
+            <div class="card-custom p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-briefcase text-indigo me-2"></i> Internships & Certifications</h5>
+                <h6 class="fw-bold text-muted small text-uppercase mb-2">Internships ({{ internships|length }})</h6>
+                {% if internships %}
+                    <ul class="list-group list-group-flush small mb-3">
+                        {% for intern in internships %}
+                            <li class="list-group-item px-0 py-1">
+                                <span class="fw-bold text-dark">{{ intern.role }}</span> at {{ intern.company_name }} ({{ intern.duration_months }} mo)
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small mb-3">No internships.</div>
+                {% endif %}
+
+                <h6 class="fw-bold text-muted small text-uppercase mb-2">Certifications ({{ certifications|length }})</h6>
+                {% if certifications %}
+                    <ul class="list-group list-group-flush small">
+                        {% for cert in certifications %}
+                            <li class="list-group-item px-0 py-1">
+                                <span class="fw-bold text-dark">{{ cert.name }}</span> ({{ cert.issuing_organization }})
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small">No certifications.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Predictions History Log -->
+    <div class="card-custom p-4 mb-4">
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Prediction Evaluations Log ({{ predictions|length }})</h5>
+        {% if predictions %}
+            <div class="table-responsive">
+                <table class="table table-custom table-sm">
+                    <thead>
+                        <tr>
+                            <th>Evaluation Date</th>
+                            <th>Placement Probability</th>
+                            <th>Readiness Level</th>
+                            <th>Target Role</th>
+                            <th>Identified Strengths</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions %}
+                            <tr>
+                                <td class="small">{{ pred.created_at.strftime('%d %b %Y, %H:%M UTC') }}</td>
+                                <td class="fw-bold text-primary">{{ "%.1f"|format(pred.probability) }}%</td>
+                                <td>
+                                    <span class="badge badge-soft-{{ pred.badge_class }}">{{ pred.readiness_level }}</span>
+                                </td>
+                                <td class="fw-semibold text-dark small">{{ pred.recommended_role }}</td>
+                                <td class="small text-muted">{{ pred.strengths|join('; ') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-muted small py-2">No prediction assessments run for this student yet.</div>
+        {% endif %}
+    </div>
+
+    <!-- Company Eligibility Matrix for this Student -->
+    <div class="card-custom p-4">
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Live Company Eligibility Status</h5>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-success small text-uppercase mb-2">Eligible Opportunities ({{ eligible_comps|length }})</h6>
+                {% if eligible_comps %}
+                    <ul class="list-group list-group-flush small">
+                        {% for item in eligible_comps %}
+                            <li class="list-group-item px-0 py-2 border-bottom">
+                                <div class="fw-bold text-dark">{{ item.company.name }} • {{ item.criteria.job_role }}</div>
+                                <div class="text-muted small">Package: {{ item.criteria.package_range }} • Match: {{ item.match_percentage }}%</div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small">None currently eligible.</div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <h6 class="fw-bold text-danger small text-uppercase mb-2">Ineligible Opportunities ({{ ineligible_comps|length }})</h6>
+                {% if ineligible_comps %}
+                    <ul class="list-group list-group-flush small">
+                        {% for item in ineligible_comps[:5] %}
+                            <li class="list-group-item px-0 py-2 border-bottom">
+                                <div class="fw-bold text-dark">{{ item.company.name }} • {{ item.criteria.job_role }}</div>
+                                <div class="text-danger small">{{ item.reasons|join('; ') }}</div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-muted small">No ineligible records.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block layout_content %}
+<div class="dashboard-wrapper">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a class="navbar-brand text-white" href="{{ url_for('admin.dashboard') }}">
+                <div class="brand-icon" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span>Admin Portal</span>
+            </a>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="sidebar-heading">Placement Cell Analytics</div>
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Overview & KPIs</span>
+            </a>
+
+            <div class="sidebar-heading">Data Management</div>
+            <a href="{{ url_for('admin.students') }}" class="sidebar-link {% if request.endpoint in ['admin.students', 'admin.student_detail'] %}active{% endif %}">
+                <i class="fa-solid fa-users"></i>
+                <span>Students Roster</span>
+            </a>
+            <a href="{{ url_for('admin.companies') }}" class="sidebar-link {% if request.endpoint in ['admin.companies', 'admin.add_company', 'admin.edit_company'] %}active{% endif %}">
+                <i class="fa-solid fa-building"></i>
+                <span>Companies & Rules</span>
+            </a>
+
+            <div class="sidebar-heading">Reports & Communication</div>
+            <a href="{{ url_for('admin.reports') }}" class="sidebar-link {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Placement Analytics</span>
+            </a>
+            <a href="{{ url_for('admin.messages') }}" class="sidebar-link {% if request.endpoint == 'admin.messages' %}active{% endif %}">
+                <i class="fa-solid fa-envelope"></i>
+                <span>Inquiries & Messages</span>
+            </a>
+            <a href="{{ url_for('admin.audit_log') }}" class="sidebar-link {% if request.endpoint == 'admin.audit_log' %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Audit Trail</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <div class="rounded-circle bg-indigo text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; font-weight: 600; font-size: 0.85rem; background-color: #6366f1;">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="text-truncate" style="max-width: 130px;">
+                        <div class="text-white small fw-bold text-truncate">{{ session.get('user_email') }}</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">Administrator</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="text-danger p-1" data-bs-toggle="tooltip" title="Log Out">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggleBtn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="d-none d-sm-block">
+                    <span class="badge bg-indigo text-white px-2 py-1" style="background-color: #4f46e5;">Administrator Control Room</span>
+                    <span class="mx-2 text-muted">•</span>
+                    <span class="text-secondary small">Training & Placement Cell</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- User Profile Menu -->
+                <div class="dropdown">
+                    <button class="btn btn-light d-flex align-items-center gap-2 p-1 pe-2 rounded-pill" data-bs-toggle="dropdown">
+                        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-weight: 600;">
+                            A
+                        </div>
+                        <span class="small fw-semibold d-none d-md-inline">{{ session.get('user_email', 'Admin') }}</span>
+                        <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.7rem;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge me-2 text-primary"></i> Dashboard</a></li>
+                        <li><a class="dropdown-item rounded" href="{{ url_for('admin.reports') }}"><i class="fa-solid fa-file-csv me-2 text-success"></i> Export Reports</a></li>
+                        <li><a class="dropdown-item rounded" href="{{ url_for('admin.audit_log') }}"><i class="fa-solid fa-clock-rotate-left me-2 text-warning"></i> Audit Log</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Log Out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash messages inside layout -->
+        <div class="px-4 pt-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                            <div class="d-flex align-items-center">
+                                {% if category == 'success' %}
+                                    <i class="fa-solid fa-circle-check fs-5 me-2"></i>
+                                {% elif category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation fs-5 me-2"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fa-solid fa-triangle-exclamation fs-5 me-2"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info fs-5 me-2"></i>
+                                {% endif %}
+                                <div>{{ message }}</div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Page View Body -->
+        <main class="page-body">
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

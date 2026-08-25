@@ -1,0 +1,151 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Academic Records - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Academic Records</h2>
+            <p class="text-secondary small mb-0">Record your CGPA, aptitude assessment scores, attendance, and backlog status</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-custom p-4">
+                <form method="POST" action="{{ url_for('student.academics') }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ form.cgpa.label(class="form-label fw-semibold") }}
+                            {{ form.cgpa(class="form-control" + (" is-invalid" if form.cgpa.errors else ""), step="0.01", placeholder="e.g. 8.45") }}
+                            <div class="form-text">Cumulative Grade Point Average (Scale: 0.0 to 10.0)</div>
+                            {% for error in form.cgpa.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.backlogs.label(class="form-label fw-semibold") }}
+                            {{ form.backlogs(class="form-control" + (" is-invalid" if form.backlogs.errors else ""), placeholder="0") }}
+                            <div class="form-text">Active backlogs/arrears remaining to clear</div>
+                            {% for error in form.backlogs.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ form.aptitude_score.label(class="form-label fw-semibold") }}
+                            {{ form.aptitude_score(class="form-control" + (" is-invalid" if form.aptitude_score.errors else ""), step="0.1", placeholder="e.g. 85.0") }}
+                            <div class="form-text">Aptitude assessment score (0 to 100)</div>
+                            {% for error in form.aptitude_score.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.attendance.label(class="form-label fw-semibold") }}
+                            {{ form.attendance(class="form-control" + (" is-invalid" if form.attendance.errors else ""), step="0.1", placeholder="e.g. 88.5") }}
+                            <div class="form-text">Overall campus lecture attendance %</div>
+                            {% for error in form.attendance.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            {{ form.semester_percentage.label(class="form-label fw-semibold") }}
+                            {{ form.semester_percentage(class="form-control" + (" is-invalid" if form.semester_percentage.errors else ""), step="0.1", placeholder="e.g. 82.0") }}
+                            {% for error in form.semester_percentage.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-4">
+                            {{ form.ssc_marks.label(class="form-label fw-semibold") }}
+                            {{ form.ssc_marks(class="form-control" + (" is-invalid" if form.ssc_marks.errors else ""), step="0.1", placeholder="e.g. 89.4") }}
+                            {% for error in form.ssc_marks.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-4">
+                            {{ form.hsc_marks.label(class="form-label fw-semibold") }}
+                            {{ form.hsc_marks(class="form-control" + (" is-invalid" if form.hsc_marks.errors else ""), step="0.1", placeholder="e.g. 86.2") }}
+                            {% for error in form.hsc_marks.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <div class="form-check mb-2">
+                            {{ form.extracurricular(class="form-check-input") }}
+                            {{ form.extracurricular.label(class="form-check-label fw-semibold small") }}
+                        </div>
+                        <div class="form-check">
+                            {{ form.placement_training(class="form-check-input") }}
+                            {{ form.placement_training.label(class="form-check-label fw-semibold small") }}
+                        </div>
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary-custom px-4 shadow-sm") }}
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Academic Benchmark</h5>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">CGPA Standing</span>
+                        <span class="fw-bold text-primary">{{ academic.cgpa if academic else 0.0 }} / 10.0</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ (academic.cgpa * 10) if academic and academic.cgpa else 0 }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">Aptitude Score</span>
+                        <span class="fw-bold text-success">{{ academic.aptitude_score if academic else 0.0 }} / 100</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ academic.aptitude_score if academic and academic.aptitude_score else 0 }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">Attendance Rate</span>
+                        <span class="fw-bold text-info">{{ academic.attendance if academic else 0.0 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: {{ academic.attendance if academic and academic.attendance else 0 }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 {{ 'bg-danger bg-opacity-10 border border-danger' if academic and academic.backlogs > 0 else 'bg-success bg-opacity-10 border border-success' }} mt-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid {{ 'fa-triangle-exclamation text-danger' if academic and academic.backlogs > 0 else 'fa-circle-check text-success' }} fs-5"></i>
+                        <div>
+                            <div class="fw-bold small">{{ academic.backlogs if academic else 0 }} Active Backlogs</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">
+                                {{ 'Backlogs disqualify candidates from tier-1 firms.' if academic and academic.backlogs > 0 else 'Clean record; eligible for 0-backlog companies.' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - Placement Prediction System{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-dark text-white">
+    <div class="container py-3">
+        <span class="badge badge-soft-primary px-3 py-1 mb-2">Get in Touch</span>
+        <h1 class="fw-bold display-5">Contact Placement Cell</h1>
+        <p class="lead text-light text-opacity-75 mb-0">
+            Have questions regarding recruitment drives, criteria, or platform support? Send us a message.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Contact Form -->
+        <div class="col-lg-7">
+            <div class="card-custom p-4 p-md-5">
+                <h3 class="fw-bold mb-4 text-dark">Send an Inquiry</h3>
+                <form method="POST" action="{{ url_for('public.contact') }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label fw-semibold") }}
+                        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Daksh Sahni") }}
+                        {% for error in form.name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label fw-semibold") }}
+                        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="student@college.edu") }}
+                        {% for error in form.email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.subject.label(class="form-label fw-semibold") }}
+                        {{ form.subject(class="form-control" + (" is-invalid" if form.subject.errors else ""), placeholder="e.g. Query regarding upcoming IT recruitment eligibility") }}
+                        {% for error in form.subject.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.message.label(class="form-label fw-semibold") }}
+                        {{ form.message(class="form-control" + (" is-invalid" if form.message.errors else ""), rows=5, placeholder="Enter your detailed query here...") }}
+                        {% for error in form.message.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary-custom btn-lg w-100") }}
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact Information & FAQs -->
+        <div class="col-lg-5">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Placement Cell Office</h5>
+                <div class="d-flex gap-3 mb-3">
+                    <div class="text-primary fs-5"><i class="fa-solid fa-location-dot"></i></div>
+                    <div>
+                        <div class="fw-semibold">Training & Placement Center</div>
+                        <div class="text-secondary small">Academic Block A, Campus Main Ground</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 mb-3">
+                    <div class="text-primary fs-5"><i class="fa-solid fa-envelope"></i></div>
+                    <div>
+                        <div class="fw-semibold">Email Assistance</div>
+                        <div class="text-secondary small">placement@college.edu</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-5"><i class="fa-solid fa-phone"></i></div>
+                    <div>
+                        <div class="fw-semibold">Helpline</div>
+                        <div class="text-secondary small">+91 (011) 2345-6789 (Mon-Fri 9AM-5PM)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Card -->
+            <div class="card-custom p-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Frequently Asked Questions</h5>
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faqOne">
+                            <button class="accordion-button collapsed px-0 fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                How often can I run placement prediction?
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body px-0 text-secondary small">
+                                You can run the placement prediction whenever you update your CGPA, add new skills, projects, certifications, or internships to track your progression.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faqTwo">
+                            <button class="accordion-button collapsed px-0 fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                How are company eligibility rules determined?
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body px-0 text-secondary small">
+                                Rules are configured directly by the Training & Placement Officer based on formal requirements provided by participating recruitment organizations.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,332 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Skills & Portfolio - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Skills & Professional Portfolio</h2>
+            <p class="text-secondary small mb-0">Manage your technical skills, certifications, internships, and capstone software projects</p>
+        </div>
+    </div>
+
+    <!-- Section 1: Skills Management -->
+    <div class="card-custom p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-code text-primary me-2"></i> Technical & Soft Skills</h5>
+            <span class="badge badge-soft-primary">{{ all_skills|length }} Skills Added</span>
+        </div>
+
+        <!-- Add Skill Form -->
+        <form method="POST" action="{{ url_for('student.add_skill') }}" class="row g-2 align-items-end mb-4 p-3 bg-light rounded-3 border">
+            {{ skill_form.hidden_tag() }}
+            
+            <div class="col-md-5">
+                {{ skill_form.skill_name.label(class="form-label small fw-semibold") }}
+                {{ skill_form.skill_name(class="form-control form-control-sm", placeholder="e.g. Python, React, SQL, AWS, Communication", list="catalogSkills") }}
+                <datalist id="catalogSkills">
+                    {% for c_skill in available_catalog_skills %}
+                        <option value="{{ c_skill.name }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="col-md-3">
+                {{ skill_form.category.label(class="form-label small fw-semibold") }}
+                {{ skill_form.category(class="form-select form-select-sm") }}
+            </div>
+
+            <div class="col-md-2">
+                {{ skill_form.proficiency_level.label(class="form-label small fw-semibold") }}
+                {{ skill_form.proficiency_level(class="form-select form-select-sm") }}
+            </div>
+
+            <div class="col-md-2">
+                {{ skill_form.submit(class="btn btn-primary-custom btn-sm w-100") }}
+            </div>
+        </form>
+
+        <!-- Current Skills Tags List -->
+        <div>
+            <h6 class="text-muted small fw-bold text-uppercase mb-2">My Validated Skills</h6>
+            {% if all_skills %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for s in all_skills %}
+                        <span class="skill-tag {{ 'tag-soft' if s.skill.category == 'soft' else '' }}">
+                            <span>{{ s.skill.name }}</span>
+                            <span class="badge {{ 'bg-primary' if s.skill.category != 'soft' else 'bg-purple' }} bg-opacity-25 text-dark" style="font-size: 0.65rem;">
+                                {{ s.proficiency_level }}
+                            </span>
+                            <form method="POST" action="{{ url_for('student.delete_skill', skill_id=s.skill_id) }}" class="d-inline ms-1" onsubmit="return confirm('Remove skill {{ s.skill.name }}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="border-0 bg-transparent text-danger p-0">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </form>
+                        </span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-light border small text-muted">
+                    <i class="fa-solid fa-info-circle me-1"></i> No skills added yet. Add at least 3-5 technical skills to improve your placement prediction and company matches.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Section 2: Projects & Internships Row -->
+    <div class="row g-4 mb-4">
+        <!-- Projects Column -->
+        <div class="col-lg-6">
+            <div class="card-custom h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-diagram-project text-success me-2"></i> Projects</h5>
+                    <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+                        <i class="fa-solid fa-plus me-1"></i> Add Project
+                    </button>
+                </div>
+
+                {% if all_projects %}
+                    <div class="list-group list-group-flush">
+                        {% for proj in all_projects %}
+                            <div class="list-group-item px-0 py-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ proj.title }}</h6>
+                                        <div class="badge badge-soft-success mb-2">{{ proj.tech_stack }}</div>
+                                        <p class="text-secondary small mb-2">{{ proj.description }}</p>
+                                        {% if proj.github_url or proj.project_url %}
+                                            <div class="small">
+                                                {% if proj.github_url %}
+                                                    <a href="{{ proj.github_url }}" target="_blank" class="me-3 text-primary"><i class="fa-brands fa-github me-1"></i> Repository</a>
+                                                {% endif %}
+                                                {% if proj.project_url %}
+                                                    <a href="{{ proj.project_url }}" target="_blank" class="text-success"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Live Demo</a>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <form method="POST" action="{{ url_for('student.delete_project', proj_id=proj.id) }}" onsubmit="return confirm('Delete this project?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">
+                        <i class="fa-solid fa-folder-open fs-2 mb-2 opacity-50"></i>
+                        <div>No projects added. Click "Add Project" to add your development work.</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Internships Column -->
+        <div class="col-lg-6">
+            <div class="card-custom h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="fa-solid fa-briefcase text-indigo me-2"></i> Internships</h5>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addInternshipModal">
+                        <i class="fa-solid fa-plus me-1"></i> Add Internship
+                    </button>
+                </div>
+
+                {% if all_interns %}
+                    <div class="list-group list-group-flush">
+                        {% for intern in all_interns %}
+                            <div class="list-group-item px-0 py-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ intern.role }}</h6>
+                                        <div class="text-primary small fw-semibold mb-1">{{ intern.company_name }} • {{ intern.duration_months }} Month(s)</div>
+                                        {% if intern.description %}
+                                            <p class="text-secondary small mb-0">{{ intern.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <form method="POST" action="{{ url_for('student.delete_internship', intern_id=intern.id) }}" onsubmit="return confirm('Delete this internship?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">
+                        <i class="fa-solid fa-building-user fs-2 mb-2 opacity-50"></i>
+                        <div>No internships listed. Industry internships significantly raise your probability score.</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Certifications -->
+    <div class="card-custom p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-certificate text-warning me-2"></i> Certifications & Workshops</h5>
+            <button class="btn btn-sm btn-outline-warning text-dark" data-bs-toggle="modal" data-bs-target="#addCertModal">
+                <i class="fa-solid fa-plus me-1"></i> Add Certification
+            </button>
+        </div>
+
+        {% if all_certs %}
+            <div class="row g-3">
+                {% for cert in all_certs %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-bold small mb-1">{{ cert.name }}</div>
+                                <div class="text-muted small mb-1">{{ cert.issuing_organization }}</div>
+                                {% if cert.credential_url %}
+                                    <a href="{{ cert.credential_url }}" target="_blank" class="small text-primary"><i class="fa-solid fa-link me-1"></i> View Credential</a>
+                                {% endif %}
+                            </div>
+                            <form method="POST" action="{{ url_for('student.delete_certification', cert_id=cert.id) }}" onsubmit="return confirm('Delete certification?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm text-danger p-0 border-0">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-3 text-muted small">
+                No certifications added yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal: Add Project -->
+<div class="modal fade" id="addProjectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('student.add_project') }}">
+                {{ proj_form.hidden_tag() }}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Academic / Personal Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ proj_form.title.label(class="form-label fw-semibold small") }}
+                        {{ proj_form.title(class="form-control", placeholder="e.g. AI-Powered Medical Diagnosis System") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ proj_form.tech_stack.label(class="form-label fw-semibold small") }}
+                        {{ proj_form.tech_stack(class="form-control", placeholder="e.g. Python, PyTorch, FastAPI, React, Docker") }}
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ proj_form.role.label(class="form-label fw-semibold small") }}
+                            {{ proj_form.role(class="form-control", placeholder="e.g. Lead ML Engineer") }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ proj_form.duration_months.label(class="form-label fw-semibold small") }}
+                            {{ proj_form.duration_months(class="form-control", placeholder="3") }}
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ proj_form.project_url.label(class="form-label fw-semibold small") }}
+                            {{ proj_form.project_url(class="form-control", placeholder="https://demo.app.com") }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ proj_form.github_url.label(class="form-label fw-semibold small") }}
+                            {{ proj_form.github_url(class="form-control", placeholder="https://github.com/username/project") }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ proj_form.description.label(class="form-label fw-semibold small") }}
+                        {{ proj_form.description(class="form-control", rows=4, placeholder="Explain problem solved, architecture, and results achieved...") }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    {{ proj_form.submit(class="btn btn-primary-custom") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Internship -->
+<div class="modal fade" id="addInternshipModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('student.add_internship') }}">
+                {{ intern_form.hidden_tag() }}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Industry Internship</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ intern_form.company_name.label(class="form-label fw-semibold small") }}
+                        {{ intern_form.company_name(class="form-control", placeholder="e.g. Amazon / Tech Startup Pvt Ltd") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ intern_form.role.label(class="form-label fw-semibold small") }}
+                        {{ intern_form.role(class="form-control", placeholder="e.g. Software Development Intern") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ intern_form.duration_months.label(class="form-label fw-semibold small") }}
+                        {{ intern_form.duration_months(class="form-control", placeholder="2") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ intern_form.description.label(class="form-label fw-semibold small") }}
+                        {{ intern_form.description(class="form-control", rows=3, placeholder="Key contributions and achievements...") }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    {{ intern_form.submit(class="btn btn-primary-custom") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Certification -->
+<div class="modal fade" id="addCertModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('student.add_certification') }}">
+                {{ cert_form.hidden_tag() }}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Certification</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ cert_form.name.label(class="form-label fw-semibold small") }}
+                        {{ cert_form.name(class="form-control", placeholder="e.g. AWS Certified Solutions Architect") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ cert_form.issuing_organization.label(class="form-label fw-semibold small") }}
+                        {{ cert_form.issuing_organization(class="form-control", placeholder="e.g. Amazon Web Services / Coursera") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ cert_form.credential_url.label(class="form-label fw-semibold small") }}
+                        {{ cert_form.credential_url(class="form-control", placeholder="https://coursera.org/verify/...") }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    {{ cert_form.submit(class="btn btn-warning") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

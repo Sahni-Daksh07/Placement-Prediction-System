@@ -1,0 +1,166 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block title %}Student Management - Placement Prediction System{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Student Records Roster</h2>
+            <p class="text-secondary small mb-0">Search, filter, inspect academic track records, and manage candidate access</p>
+        </div>
+        <a href="{{ url_for('report.export_admin_students_csv') }}" class="btn btn-outline-success">
+            <i class="fa-solid fa-file-csv me-1"></i> Export Students Roster CSV
+        </a>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="card-custom p-3 mb-4 bg-light">
+        <form method="GET" action="{{ url_for('admin.students') }}" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Search by name, email, phone..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <select name="branch" class="form-select form-select-sm">
+                    <option value="">All Engineering Branches</option>
+                    {% for b in branches %}
+                        <option value="{{ b }}" {% if branch_filter == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="semester" class="form-select form-select-sm">
+                    <option value="">All Semesters</option>
+                    {% for i in range(1, 9) %}
+                        <option value="{{ i }}" {% if semester_filter == i %}selected{% endif %}>Semester {{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+                    <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary-custom btn-sm w-100"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card-custom p-4">
+        <div class="table-responsive">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Student Name & Email</th>
+                        <th>Branch</th>
+                        <th>Semester</th>
+                        <th>CGPA</th>
+                        <th>Backlogs</th>
+                        <th>Aptitude</th>
+                        <th>Latest Prediction</th>
+                        <th>Account Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if students %}
+                        {% for student in students %}
+                            {% set p = student.profile %}
+                            {% set ar = student.academic_record %}
+                            {% set latest_pred = student.predictions.first() %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ p.full_name if p else 'Incomplete' }}</div>
+                                    <div class="text-muted small">{{ student.email }}</div>
+                                </td>
+                                <td class="small">{{ p.branch if p else 'N/A' }}</td>
+                                <td class="small">Sem {{ p.semester if p else 'N/A' }}</td>
+                                <td class="fw-bold text-primary">{{ ar.cgpa if ar else '0.0' }}</td>
+                                <td>
+                                    <span class="badge {{ 'bg-danger' if ar and ar.backlogs > 0 else 'badge-soft-success' }}">
+                                        {{ ar.backlogs if ar else 0 }}
+                                    </span>
+                                </td>
+                                <td class="small">{{ ar.aptitude_score if ar else 'N/A' }}</td>
+                                <td>
+                                    {% if latest_pred %}
+                                        <span class="badge badge-soft-{{ latest_pred.badge_class }}">
+                                            {{ "%.0f"|format(latest_pred.probability) }}% ({{ latest_pred.readiness_level }})
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">Not Evaluated</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'badge-soft-success' if student.is_active else 'badge-soft-danger' }}">
+                                        {{ 'Active' if student.is_active else 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('admin.student_detail', student_id=student.id) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Full Profile">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        
+                                        <form method="POST" action="{{ url_for('admin.toggle_student_status', student_id=student.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn {{ 'btn-outline-warning' if student.is_active else 'btn-outline-success' }}" data-bs-toggle="tooltip" title="{{ 'Deactivate Account' if student.is_active else 'Activate Account' }}">
+                                                <i class="fa-solid {{ 'fa-user-slash' if student.is_active else 'fa-user-check' }}"></i>
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" class="d-inline" onsubmit="return confirm('Permanently delete student account {{ student.email }}? This action cannot be undone.');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-outline-danger" data-bs-toggle="tooltip" title="Delete Student Record">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">
+                                No student records found matching the filter criteria.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        {% if pagination and pagination.pages > 1 %}
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                <div class="text-muted small">
+                    Showing page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} total students)
+                </div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+                            <a class="page-link" href="{{ url_for('admin.students', page=pagination.prev_num, q=search_query, branch=branch_filter, semester=semester_filter, status=status_filter) }}">Previous</a>
+                        </li>
+                        {% for p_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if p_num %}
+                                <li class="page-item {{ 'active' if p_num == pagination.page }}">
+                                    <a class="page-link" href="{{ url_for('admin.students', page=p_num, q=search_query, branch=branch_filter, semester=semester_filter, status=status_filter) }}">{{ p_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+                            <a class="page-link" href="{{ url_for('admin.students', page=pagination.next_num, q=search_query, branch=branch_filter, semester=semester_filter, status=status_filter) }}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

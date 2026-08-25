@@ -1,0 +1,123 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block title %}{{ title }} - Placement Prediction System{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{{ url_for('admin.companies') }}" class="small text-muted text-decoration-none mb-1 d-inline-block">
+                &larr; Back to Companies
+            </a>
+            <h2 class="fw-bold mb-0">{{ title }}</h2>
+            <p class="text-secondary small mb-0">Configure recruiter profile, eligibility cut-offs, and mandatory skill prerequisites</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card-custom p-4 p-md-5">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">1. Company Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            {{ form.name.label(class="form-label fw-semibold small") }}
+                            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="e.g. Google India") }}
+                            {% for error in form.name.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.website.label(class="form-label fw-semibold small") }}
+                            {{ form.website(class="form-control" + (" is-invalid" if form.website.errors else ""), placeholder="https://careers.google.com") }}
+                            {% for error in form.website.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-12">
+                            {{ form.description.label(class="form-label fw-semibold small") }}
+                            {{ form.description(class="form-control", rows=2, placeholder="Brief company summary and campus drive objectives...") }}
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">2. Job Role & Compensation</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            {{ form.job_role.label(class="form-label fw-semibold small") }}
+                            {{ form.job_role(class="form-control" + (" is-invalid" if form.job_role.errors else ""), placeholder="e.g. Software Engineer - Cloud") }}
+                            {% for error in form.job_role.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.package_range.label(class="form-label fw-semibold small") }}
+                            {{ form.package_range(class="form-control" + (" is-invalid" if form.package_range.errors else ""), placeholder="e.g. 12 - 18 LPA") }}
+                            {% for error in form.package_range.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">3. Academic Eligibility Cut-Offs</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            {{ form.min_cgpa.label(class="form-label fw-semibold small") }}
+                            {{ form.min_cgpa(class="form-control", step="0.1", placeholder="7.0") }}
+                        </div>
+
+                        <div class="col-md-3">
+                            {{ form.max_backlogs.label(class="form-label fw-semibold small") }}
+                            {{ form.max_backlogs(class="form-control", placeholder="0") }}
+                        </div>
+
+                        <div class="col-md-3">
+                            {{ form.min_aptitude.label(class="form-label fw-semibold small") }}
+                            {{ form.min_aptitude(class="form-control", placeholder="65.0") }}
+                        </div>
+
+                        <div class="col-md-3">
+                            {{ form.min_attendance.label(class="form-label fw-semibold small") }}
+                            {{ form.min_attendance(class="form-control", placeholder="75.0") }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.eligible_branches.label(class="form-label fw-semibold small") }}
+                            {{ form.eligible_branches(class="form-select", size=5) }}
+                            <div class="form-text small text-muted">Hold Ctrl/Cmd to select multiple branches</div>
+                            {% for error in form.eligible_branches.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form.required_skills_input.label(class="form-label fw-semibold small") }}
+                            {{ form.required_skills_input(class="form-control", placeholder="e.g. Python, SQL, React, Algorithms") }}
+                            <div class="form-text small text-muted">Comma-separated list of mandatory skill prerequisites</div>
+
+                            <div class="mt-3">
+                                {{ form.application_deadline.label(class="form-label fw-semibold small") }}
+                                {{ form.application_deadline(class="form-control", type="date") }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4 p-3 bg-light rounded-3">
+                        {{ form.is_active(class="form-check-input") }}
+                        {{ form.is_active.label(class="form-check-label fw-semibold small") }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary-custom px-4 shadow") }}
+                        <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'layouts/admin_layout.html' %}
+
+{% block title %}Audit Trail - Placement Prediction System{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Administrative Audit Trail</h2>
+            <p class="text-secondary small mb-0">Immutable compliance log recording student modifications, company updates, status shifts, and data exports</p>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card-custom p-3 mb-4 bg-light">
+        <form method="GET" action="{{ url_for('admin.audit_log') }}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <select name="action" class="form-select form-select-sm">
+                    <option value="">All Action Types</option>
+                    <option value="CREATE" {% if action_filter == 'CREATE' %}selected{% endif %}>CREATE (Add records)</option>
+                    <option value="UPDATE" {% if action_filter == 'UPDATE' %}selected{% endif %}>UPDATE (Edit records)</option>
+                    <option value="DELETE" {% if action_filter == 'DELETE' %}selected{% endif %}>DELETE (Remove records)</option>
+                    <option value="STATUS_CHANGE" {% if action_filter == 'STATUS_CHANGE' %}selected{% endif %}>STATUS_CHANGE (Activate/Deactivate)</option>
+                    <option value="EXPORT" {% if action_filter == 'EXPORT' %}selected{% endif %}>EXPORT (CSV/Report Downloads)</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom btn-sm flex-fill">Filter Log</button>
+                <a href="{{ url_for('admin.audit_log') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Audit Table -->
+    <div class="card-custom p-4">
+        <div class="table-responsive">
+            <table class="table table-custom table-sm">
+                <thead>
+                    <tr>
+                        <th>Timestamp (UTC)</th>
+                        <th>Admin Email</th>
+                        <th>Action Type</th>
+                        <th>Entity</th>
+                        <th>Description</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if logs %}
+                        {% for log in logs %}
+                            <tr>
+                                <td class="small text-muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td class="fw-semibold text-dark small">{{ log.admin_user.email if log.admin_user else 'System / Admin' }}</td>
+                                <td>
+                                    {% if log.action_type == 'CREATE' %}
+                                        <span class="badge badge-soft-success">CREATE</span>
+                                    {% elif log.action_type == 'UPDATE' %}
+                                        <span class="badge badge-soft-primary">UPDATE</span>
+                                    {% elif log.action_type == 'DELETE' %}
+                                        <span class="badge badge-soft-danger">DELETE</span>
+                                    {% elif log.action_type == 'STATUS_CHANGE' %}
+                                        <span class="badge badge-soft-warning">STATUS</span>
+                                    {% else %}
+                                        <span class="badge badge-soft-secondary">{{ log.action_type }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-semibold text-primary small">{{ log.entity_name }}</td>
+                                <td class="small text-secondary">{{ log.description }}</td>
+                                <td class="small text-muted">{{ log.ip_address or '127.0.0.1' }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No audit log records found.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination and pagination.pages > 1 %}
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                <div class="text-muted small">Page {{ pagination.page }} of {{ pagination.pages }}</div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+                            <a class="page-link" href="{{ url_for('admin.audit_log', page=pagination.prev_num, action=action_filter) }}">Previous</a>
+                        </li>
+                        <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+                            <a class="page-link" href="{{ url_for('admin.audit_log', page=pagination.next_num, action=action_filter) }}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

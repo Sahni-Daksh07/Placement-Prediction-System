@@ -1,0 +1,88 @@
+{% extends 'layouts/student_layout.html' %}
+
+{% block title %}Company Recommendations - Placement Prediction System{% endblock %}
+
+{% block student_content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Personalized Job Recommendations</h2>
+            <p class="text-secondary small mb-0">Multi-factor algorithmic ranking connecting your skillset, prediction probability, and projects to recruiting companies</p>
+        </div>
+    </div>
+
+    {% if recommendations %}
+        <div class="row g-4">
+            {% for item in recommendations %}
+                {% set comp = item.company %}
+                {% set crit = item.criteria %}
+                <div class="col-lg-6">
+                    <div class="card-custom p-4 h-100 border-top border-4 {{ 'border-success' if item.is_eligible else 'border-warning' }} d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="fw-bold mb-1 text-dark">{{ comp.name }}</h5>
+                                    <div class="text-primary fw-semibold small">{{ item.job_role }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fs-5 fw-bold {{ 'text-success' if item.match_percentage >= 75 else 'text-primary' }}">
+                                        {{ item.match_percentage }}% Match
+                                    </div>
+                                    <span class="badge {{ 'badge-soft-success' if item.is_eligible else 'badge-soft-warning' }}">
+                                        {{ 'Eligible' if item.is_eligible else 'Target Fit' }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 small text-secondary my-2 p-2 bg-light rounded-3">
+                                <div class="col-6"><strong>Package:</strong> {{ item.package_range }}</div>
+                                <div class="col-6"><strong>Min CGPA:</strong> {{ crit.min_cgpa }}</div>
+                            </div>
+
+                            <!-- Why Recommended Narrative -->
+                            <div class="p-3 bg-light rounded-3 border mb-3">
+                                <div class="small fw-bold text-dark mb-1"><i class="fa-solid fa-wand-magic-sparkles text-warning me-1"></i> Why Recommended:</div>
+                                <div class="small text-secondary">{{ item.why_recommended }}</div>
+                            </div>
+
+                            <!-- Skills Alignment -->
+                            <div class="mb-3">
+                                <div class="small fw-semibold text-secondary mb-1">Required Skills Stack:</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for req in item.all_required_skills %}
+                                        {% if req in item.matching_skills %}
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small">
+                                                <i class="fa-solid fa-check me-1"></i>{{ req }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary bg-opacity-10 text-muted border small">
+                                                {{ req }}
+                                            </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">Deadline: {{ crit.application_deadline.strftime('%d %b %Y') if crit.application_deadline else 'Rolling Drive' }}</span>
+                            <a href="{{ url_for('student.companies') }}" class="btn btn-outline-primary btn-sm">
+                                View Eligibility Details &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card-custom p-5 text-center text-muted">
+            <i class="fa-solid fa-building-circle-exclamation fs-1 mb-3 opacity-50"></i>
+            <h5 class="fw-bold">No Company Matches Yet</h5>
+            <p class="small text-secondary mb-3">Complete your academic marks and technical skills to generate ranked company matches.</p>
+            <div>
+                <a href="{{ url_for('student.skills') }}" class="btn btn-primary-custom btn-sm">Add Skills Now</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
